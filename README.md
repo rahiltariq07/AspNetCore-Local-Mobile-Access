@@ -11,26 +11,14 @@
 
 ## **Step 2: Update `launchSettings.json`**
 
-1. Open `Properties/launchSettings.json` in your project.
-2. Modify the profile you use to **listen on all network interfaces**:
+1. Open `Program.cs` in your project and add this line
 
 **Example:**
 
-```json
-{
-  "$schema": "https://json.schemastore.org/launchsettings.json",
-  "profiles": {
-    "http": {
-      "commandName": "Project",
-      "dotnetRunMessages": true,
-      "launchBrowser": true,
-      "applicationUrl": "http://0.0.0.0:7254",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      }
-    }
-  }
-}
+```c#
+// add after var builder = WebApplication.CreateBuilder(args);
+// Force Kestrel to bind to these URLs (can be overridden by launch settings or environment vars)
+builder.WebHost.UseUrls("https://0.0.0.0:7254", "http://0.0.0.0:5080");
 ```
 
 ### ✅ Key Notes:
@@ -42,6 +30,8 @@
 ---
 
 ## **Step 3: Open the port in Windows Firewall**
+
+## **Method 1 (Safer Approach):**
 
 1. Open **PowerShell as Administrator**
 
@@ -68,14 +58,20 @@ Get-NetFirewallRule -DisplayName "ASP.NET Core Dev"
 Remove-NetFirewallRule -DisplayName "ASP.NET Core Dev"
 ```
 
+## **Method 2:**
+
+- Go to Windows Security -> Firewall & network protection -> Public Network
+- Turn off the public network firewall
+
+> Note: This is an unsafe method and can involve risks
 ---
 
 ## **Step 4: Find your PC’s local IP address**
 
-1. Run in PowerShell:
+1. Run in Command Prompt:
 
 ```powershell
-Get-NetIPAddress -AddressFamily IPv4 | Where-Object {$_.IPAddress -like "192.*" -or $_.IPAddress -like "10.*"}
+ipconfig
 ```
 
 2. Note the IPv4 address, e.g., `192.168.29.***`
@@ -124,10 +120,6 @@ http://192.168.29.***:7254
 2. **HTTPS not working**:
 
    * Development certificates are not trusted on mobile devices. Stick to HTTP.
-
-3. **Port already in use**:
-
-   * Stop any other process using the same port or choose a new port in `launchSettings.json`.
 
 ---
 
